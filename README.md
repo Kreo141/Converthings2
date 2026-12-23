@@ -37,16 +37,60 @@ A high-performance, ultra-reliable, cross-platform CLI file converter written in
 
 ## Installation
 
-### Build from Source (Linux & Windows)
+Converthings is a command-line tool. The executable is called `converthings` on Linux and `converthings.exe` on Windows. Pick **one** of the two install paths below.
 
-Requires Rust 1.80+ (`rustup`).
+### Option 1: Download a release (no Rust needed)
+
+Get the binary archive for your system from [GitHub Releases](https://github.com/Kreo141/Converthings2/releases). Choose the archive named `converthings-v…`, not GitHub’s **Source code** download.
+
+**Linux x86_64 (including Linux Mint):** Download the `x86_64-unknown-linux-gnu.tar.gz` asset and extract it. For v0.1.0, if the archive is in your Downloads folder:
 
 ```bash
-git clone https://github.com/Kreo141/Converthings2.git
-cd Converthings2
-cargo build --release
-# Binary is at ./target/release/converthings (or .\target\release\converthings.exe on Windows)
+cd ~/Downloads
+tar -xzf converthings-v0.1.0-x86_64-unknown-linux-gnu.tar.gz
+cd converthings-v0.1.0-x86_64-unknown-linux-gnu
+./converthings --version
 ```
+
+If that works, install it system-wide so it runs from any directory:
+
+```bash
+sudo install -m 755 ./converthings /usr/local/bin/converthings
+converthings --version
+```
+
+If the binary reports `GLIBC_2.43' not found` (or another missing `GLIBC_*` version), the release was built against a newer glibc than your system has. Use Option 2 on the machine where you’ll run Converthings. **Do not replace your system glibc.** The source install below can replace an incompatible copy already in `/usr/local/bin`.
+
+**Windows x86_64:** Download the `x86_64-pc-windows-msvc.zip` asset, extract it, and open PowerShell in the extracted folder. Run `.\converthings.exe --version`. To run `converthings` from other folders, add the executable’s folder to your user `PATH` and open a new terminal.
+
+### Option 2: Build from source
+
+Install [Rust and Cargo](https://rustup.rs/) with a current stable toolchain. On Linux Mint or Ubuntu/Debian, also install the native build tools if needed: `sudo apt install build-essential git`.
+
+**Linux:** Build in a regular terminal on the target machine. If you already cloned the repo, skip the `git clone` line and enter that checkout instead. The example checks out the v0.1.0 release.
+
+```bash
+git clone --branch v0.1.0 --depth 1 https://github.com/Kreo141/Converthings2.git
+cd Converthings2
+cargo build --release --locked &&
+  ./target/release/converthings --version &&
+  sudo install -m 755 ./target/release/converthings /usr/local/bin/converthings &&
+  converthings --version
+```
+
+In a source checkout, the built executable is in `target/release/`, not next to `Cargo.toml`. If `install` says `cannot stat './converthings'`, use `./target/release/converthings` after building.
+
+**Windows:** With the Rust MSVC toolchain and Visual Studio C++ Build Tools installed, run `cargo build --release --locked` from the source checkout, then run `.\target\release\converthings.exe --version`.
+
+### Try your first conversion
+
+From a folder with a file named `photo.png`:
+
+```bash
+converthings photo.png photo.webp
+```
+
+Put the input path first and the desired output path second. The output extension picks the format. Quote paths with spaces. Run `converthings --help` for options or `converthings formats` for supported formats.
 
 ### Optional Runtime Backends
 
@@ -54,7 +98,7 @@ Pure-Rust domains (Images, SVG, Image→PDF, Structured Data, Archives) work out
 
 For **Video/Audio/GIF** (`ffmpeg` + `ffprobe`) and **PDF → Image** (`pdftoppm`):
 
-- **Ubuntu / Debian:**
+- **Linux Mint / Ubuntu / Debian:**
   ```bash
   sudo apt-get install ffmpeg poppler-utils
   ```
